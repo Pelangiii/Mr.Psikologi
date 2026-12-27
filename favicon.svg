@@ -1,20 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#142841" />
-      <stop offset="100%" stop-color="#490b1a" />
+    <linearGradient id="badgeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#162848" />
+      <stop offset="100%" stop-color="#0A1020" />
     </linearGradient>
-    <linearGradient id="flame" x1="50%" y1="0%" x2="50%" y2="100%">
-      <stop offset="0%" stop-color="#FFF4A3" />
-      <stop offset="52%" stop-color="#FFA93A" />
-      <stop offset="100%" stop-color="#FF5E7E" />
+    <linearGradient id="hatCone" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#537EB3" />
+      <stop offset="100%" stop-color="#284770" />
     </linearGradient>
+    <clipPath id="coneClip">
+      <path d="M 32 14 L 15 50 Q 32 55, 49 50 Z" />
+    </clipPath>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" stroke="#e5ded2" stroke-opacity="0.9" stroke-width="2.5" />
-  <circle cx="32" cy="16" r="10" fill="#FFB84D" opacity="0.28" />
-  <path d="M 32 7 C 37 13, 37.6 19.2, 32 22.4 C 26.4 19.2, 27 13, 32 7 Z" fill="url(#flame)" />
-  <path d="M 32 12.2 C 34.4 15.6, 34.6 19.6, 32 21.1 C 29.4 19.6, 29.6 15.6, 32 12.2 Z" fill="#FFFFFF" />
-  <path d="M 14.5 35.5 C 14.5 29.5, 27 29.5, 27 35 C 27 40, 19 44, 14.5 50.5 L 27.5 50.5"
-        fill="none" stroke="#e5ded2" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" />
-  <ellipse cx="43" cy="40.5" rx="6.8" ry="10" fill="none" stroke="#e5ded2" stroke-width="4.8" />
+
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#badgeBg)" stroke="#90A8C0" stroke-opacity="0.7" stroke-width="2.2" />
+
+  <!-- Subtle top glow -->
+  <circle cx="32" cy="14" r="11" fill="#E8EEF4" opacity="0.14" />
+
+  <g transform="rotate(-7 32 36)">
+    <!-- Party hat cone -->
+    <path d="M 32 14 L 15 50 Q 32 55, 49 50 Z" fill="url(#hatCone)" />
+
+    <!-- Festive diagonal stripes -->
+    <g clip-path="url(#coneClip)">
+      <path d="M 10 34 L 54 20" stroke="#E8EEF4" stroke-width="5.2" opacity="0.92" />
+      <path d="M 10 47 L 54 33" stroke="#90A8C0" stroke-width="4.5" opacity="0.78" />
+      <circle cx="28" cy="24" r="2.2" fill="#FFE082" />
+      <circle cx="38" cy="43" r="2.2" fill="#FFE082" />
+    </g>
+
+    <!-- Hat outline -->
+    <path d="M 32 14 L 15 50 Q 32 55, 49 50 Z" fill="none" stroke="#E8EEF4" stroke-width="1.6" stroke-linejoin="round" />
+
+    <!-- Fluffy scalloped brim -->
+    <g fill="#E8EEF4">
+      <circle cx="17" cy="50" r="3.6" />
+      <circle cx="23" cy="51.6" r="3.6" />
+      <circle cx="29" cy="52.4" r="3.6" />
+      <circle cx="35" cy="52.4" r="3.6" />
+      <circle cx="41" cy="51.6" r="3.6" />
+      <circle cx="47" cy="50" r="3.6" />
+    </g>
+
+    <!-- Fluffy pom-pom on tip -->
+    <circle cx="32" cy="12.5" r="5.5" fill="#FFE082" stroke="#E8EEF4" stroke-width="1.3" />
+    <circle cx="30.5" cy="11" r="1.6" fill="#FFFFFF" opacity="0.85" />
+  </g>
+
+  <!-- Crisp mini sparkles -->
+  <path d="M 14 21 L 15.2 24.8 L 19 26 L 15.2 27.2 L 14 31 L 12.8 27.2 L 9 26 L 12.8 24.8 Z" fill="#E8EEF4" opacity="0.9" />
+  <path d="M 51 22 L 52 25 L 55 26 L 52 27 L 51 30 L 50 27 L 47 26 L 50 25 Z" fill="#FFE082" opacity="0.95" />
 </svg>
