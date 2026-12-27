@@ -183,9 +183,17 @@
       display: flex;
       align-items: center;
       gap: 9px;
+      min-width: 0;
+      flex: 1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    #topMetaText {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .status-dot {
@@ -213,13 +221,19 @@
       color: var(--ink-secondary);
       font-family: var(--font-mono);
       font-size: 0.7rem;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       cursor: pointer;
-      max-width: 240px;
+      flex-shrink: 0;
       transition: background 0.25s var(--ease-spring), border-color 0.25s ease, color 0.25s ease, transform 0.2s var(--ease-spring);
+    }
+
+    #soundToggleBtn {
+      width: 114px;
+      padding: 0 10px;
     }
 
     .ctrl-btn:hover {
@@ -1457,7 +1471,7 @@
 
     /* RESPONSIVE */
     @media (max-width: 560px) {
-      .ctrl-btn { max-width: 152px; padding: 0 10px; }
+      #soundToggleBtn { width: 102px; padding: 0 8px; font-size: 0.65rem; }
       .btn { min-height: 40px; padding: 0 15px; font-size: 0.81rem; }
       .card-header { flex-direction: column; gap: 4px; }
       .cake-svg { max-height: min(30dvh, 215px); }
@@ -1499,11 +1513,11 @@
       </div>
 
       <div class="top-controls">
-        <button id="soundToggleBtn" class="ctrl-btn" type="button" aria-pressed="false" title="Play or pause Katy Perry - Birthday">
+        <button id="soundToggleBtn" class="ctrl-btn" type="button" aria-pressed="false" title="Toggle background music">
           <span class="eq-bars" aria-hidden="true">
             <span></span><span></span><span></span>
           </span>
-          <span class="track-text" id="soundLabel">Play Music</span>
+          <span class="track-text" id="soundLabel">Sound Off</span>
         </button>
         <button id="themeToggleBtn" class="ctrl-btn icon-only" type="button" title="Toggle monochrome dark / light" aria-label="Toggle dark or light theme">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -1529,8 +1543,10 @@
           <p class="cover-sub stagger" style="--i:2;" id="coverSub"></p>
 
           <div class="song-chip stagger" style="--i:3;">
-            <span aria-hidden="true">&#9835;</span>
-            <span id="coverSongLabel">Katy Perry · Birthday</span>
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0L9.8 6.2L16 8L9.8 9.8L8 16L6.2 9.8L0 8L6.2 6.2L8 0Z" />
+            </svg>
+            <span id="coverTagline">Welcome to your twenties</span>
           </div>
 
           <div class="cover-meta-row stagger" style="--i:4;">
@@ -2143,6 +2159,7 @@
 
       coverSubtitle:
         "I remembered your birthday, so I put together a little something for you turning 20.",
+      coverTagline: "Welcome to your twenties",
 
       giftParagraphs: [
         "Happy 20th birthday! I remembered January 2 was coming up, and honestly I really wanted to buy you an actual gift and send it over.",
@@ -2215,8 +2232,7 @@
         `January 02 · Chapter ${CONFIG.age}`;
       document.getElementById("coverName").textContent = CONFIG.recipientName;
       document.getElementById("coverSub").textContent = CONFIG.coverSubtitle;
-      document.getElementById("coverSongLabel").textContent =
-        `${CONFIG.audio.trackArtist} · ${CONFIG.audio.trackTitle}`;
+      document.getElementById("coverTagline").textContent = CONFIG.coverTagline;
 
       document.getElementById("metaDate").textContent = CONFIG.dateLabel;
       document.getElementById("metaAge").textContent = String(CONFIG.age);
@@ -2703,9 +2719,7 @@
       soundOn = enabled;
       soundToggleBtn.classList.toggle("active", soundOn);
       soundToggleBtn.setAttribute("aria-pressed", String(soundOn));
-      soundLabel.textContent = soundOn
-        ? `${CONFIG.audio.trackArtist} · ${CONFIG.audio.trackTitle}`
-        : "Play Music";
+      soundLabel.textContent = soundOn ? "Sound On" : "Sound Off";
 
       // 1. Full Local MP3 (0:00 to end, zero cutoff anywhere!)
       if (localAudioAvailable && localAudio) {
