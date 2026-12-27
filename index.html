@@ -610,7 +610,377 @@
       font-weight: 500;
     }
 
-    /* SLIDE 3: FULL-COLOR CAKE */
+    /* =========================================================================
+       SLIDE 2: INTERACTIVE DRAG-AND-DROP CD PLAYER JUKEBOX
+       ========================================================================= */
+    .jukebox-wrap {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(9px, 1.5vh, 14px);
+      text-align: center;
+    }
+
+    .jukebox-header h2 {
+      font-size: clamp(1.7rem, 4.8vw, 2.55rem);
+      margin-top: 2px;
+    }
+
+    .jukebox-sub {
+      font-size: clamp(0.78rem, 1.85vw, 0.88rem);
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    /* Sleek Monochrome CD Player Deck (Drop Zone) */
+    .cd-deck {
+      width: 100%;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(12px, 2.2vw, 18px);
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 3vw, 22px);
+      position: relative;
+      transition: border-color 0.25s ease, box-shadow 0.28s var(--ease-spring), transform 0.28s var(--ease-spring);
+    }
+
+    .cd-deck[data-hover="true"] {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 4px var(--pulse-ring), 0 18px 40px -16px rgba(0, 0, 0, 0.45);
+      transform: scale(1.015);
+    }
+
+    .cd-platter {
+      position: relative;
+      width: clamp(98px, 16dvh, 134px);
+      height: clamp(98px, 16dvh, 134px);
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      border: 1.5px dashed var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: border-style 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+    }
+
+    .cd-deck[data-hover="true"] .cd-platter {
+      border-style: solid;
+      border-color: var(--ink);
+      transform: scale(1.04);
+    }
+
+    .cd-platter.loaded {
+      border-style: solid;
+      border-color: var(--border);
+    }
+
+    .platter-empty-label {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.4;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .platter-spindle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF, #7A7A82 65%, #222226);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Optical CD disc styling (used inside platter, rack, and drag ghost) */
+    .cd-disc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 30%, #2E2E35, #141418);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+      display: block;
+    }
+
+    .cd-disc img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .cd-disc img.art-ready {
+      opacity: 1;
+    }
+
+    /* Iridescent CD specular sheen */
+    .cd-disc::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        rgba(255, 255, 255, 0.24) 0deg,
+        rgba(255, 255, 255, 0) 48deg,
+        rgba(170, 215, 255, 0.16) 115deg,
+        rgba(255, 195, 225, 0.14) 170deg,
+        rgba(255, 255, 255, 0) 220deg,
+        rgba(255, 255, 255, 0.2) 300deg,
+        rgba(255, 255, 255, 0.24) 360deg
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Clear inner CD clamping hub + spindle hole */
+    .cd-disc::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28%;
+      height: 28%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        var(--bg) 0% 42%,
+        rgba(255, 255, 255, 0.52) 44% 55%,
+        rgba(210, 210, 218, 0.28) 57% 94%,
+        rgba(0, 0, 0, 0.35) 96% 100%
+      );
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .platter-disc-wrap {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      display: none;
+      animation: spinCd 9s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .platter-disc-wrap.show {
+      display: block;
+    }
+
+    .platter-disc-wrap.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spinCd {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Minimalist pivoting tonearm / laser bar */
+    .deck-arm {
+      position: absolute;
+      top: 10px;
+      right: -6px;
+      width: 4px;
+      height: 44px;
+      border-radius: 99px;
+      background: var(--ink-muted);
+      transform-origin: top center;
+      transform: rotate(-28deg);
+      transition: transform 0.55s var(--ease-spring), background 0.3s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .cd-platter.playing .deck-arm {
+      transform: rotate(12deg);
+      background: var(--ink);
+    }
+
+    .deck-info {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .deck-status-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .deck-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .deck-led.on {
+      background: #4CD97B;
+      box-shadow: 0 0 8px rgba(76, 217, 123, 0.7);
+    }
+
+    .deck-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 3.6vw, 1.7rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-artist {
+      font-size: clamp(0.76rem, 1.8vw, 0.86rem);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    /* 4x2 CD Rack */
+    .cd-rack {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(7px, 1.5vw, 11px);
+      touch-action: none;
+    }
+
+    .cd-tile {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(7px, 1.3vw, 10px) 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      position: relative;
+      transition: transform 0.24s var(--ease-spring), border-color 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .cd-tile:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .cd-tile.dragging-src {
+      opacity: 0.32;
+      transform: scale(0.95);
+    }
+
+    .cd-tile.active-track {
+      border-color: var(--ink);
+      background: var(--btn-secondary-hover);
+    }
+
+    .cd-tile-disc {
+      width: clamp(46px, 8.2dvh, 66px);
+      height: clamp(46px, 8.2dvh, 66px);
+      pointer-events: none;
+    }
+
+    .cd-tile.active-track .cd-tile-disc .cd-disc {
+      box-shadow: 0 0 0 2px var(--ink), 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .cd-tile-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+
+    .cd-tile-meta {
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .cd-tile-name {
+      display: block;
+      font-size: clamp(0.64rem, 1.6vw, 0.72rem);
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cd-tile-artist {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: clamp(0.54rem, 1.3vw, 0.6rem);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* Floating ghost disc during drag */
+    #cdDragGhost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 84px;
+      height: 84px;
+      pointer-events: none;
+      z-index: 90;
+      display: none;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+      will-change: transform;
+    }
+
+    #cdDragGhost.show {
+      display: block;
+    }
+
+    /* SLIDE 4: FULL-COLOR CAKE */
     .cake-wrap {
       width: 100%;
       max-width: 560px;
@@ -1434,7 +1804,7 @@
       top: -1px;
       left: 0;
       height: 2px;
-      width: 10%;
+      width: 9.09%;
       background: var(--ink);
       transition: width 0.72s var(--ease-spring);
       border-radius: 99px;
@@ -1475,8 +1845,12 @@
       .btn { min-height: 40px; padding: 0 15px; font-size: 0.81rem; }
       .card-header { flex-direction: column; gap: 4px; }
       .cake-svg { max-height: min(30dvh, 215px); }
-      .step-dot { width: 10px; }
-      .step-dot.active { width: 22px; }
+      .cd-deck { padding: 11px 12px; gap: 12px; }
+      .cd-platter { width: 88px; height: 88px; }
+      .cd-tile { padding: 6px 4px; border-radius: 12px; }
+      .cd-tile-disc { width: 44px; height: 44px; }
+      .step-dot { width: 9px; }
+      .step-dot.active { width: 20px; }
     }
 
     @media (max-height: 670px) {
@@ -1502,6 +1876,9 @@
   <div class="ambient-glow" aria-hidden="true"></div>
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
   <div id="ytPlayerHost" aria-hidden="true"><div id="ytPlayer"></div></div>
+  <div id="cdDragGhost" aria-hidden="true">
+    <div class="cd-disc"><img id="cdDragGhostImg" alt="" /></div>
+  </div>
   <input id="photoUploadInput" type="file" accept="image/*" multiple hidden />
 
   <div class="app-shell">
@@ -1528,7 +1905,7 @@
       </div>
     </header>
 
-    <!-- 10-SLIDE SMOOTH INTERACTIVE VIEWPORT -->
+    <!-- 11-SLIDE SMOOTH INTERACTIVE VIEWPORT -->
     <main class="stage-viewport" id="stageViewport">
       <!-- SLIDE 01: COVER -->
       <section class="stage" data-stage="0" data-state="active" aria-labelledby="coverTitle">
@@ -1573,13 +1950,63 @@
         </div>
       </section>
 
-      <!-- SLIDE 02: THE GIFT -->
-      <section class="stage" data-stage="1" data-state="after" aria-labelledby="giftTitle">
+      <!-- SLIDE 02: INTERACTIVE CD JUKEBOX (DRAG & DROP) -->
+      <section class="stage" data-stage="1" data-state="after" aria-labelledby="jukeboxTitle">
+        <div class="jukebox-wrap">
+          <div class="jukebox-header stagger" style="--i:0;">
+            <div class="mono-label">01 // SOUNDTRACK</div>
+            <h2 class="display-title" id="jukeboxTitle">Pick a CD to spin.</h2>
+            <p class="jukebox-sub">Drag any CD onto the player below (or tap it). Switch anytime before clicking Next.</p>
+          </div>
+
+          <div class="cd-deck stagger" style="--i:1;" id="cdDeckDropzone" data-hover="false">
+            <div class="cd-platter" id="cdPlatter">
+              <div class="deck-arm" aria-hidden="true"></div>
+              <span class="platter-empty-label" id="platterEmptyLabel">DROP CD<br />HERE</span>
+              <div class="platter-disc-wrap" id="platterDiscWrap">
+                <div class="cd-disc">
+                  <img id="platterDiscImg" alt="Loaded album cover" />
+                </div>
+              </div>
+              <span class="platter-spindle" aria-hidden="true"></span>
+            </div>
+
+            <div class="deck-info">
+              <div class="deck-status-row">
+                <span class="deck-led" id="deckLed"></span>
+                <span id="deckStatusText">READY FOR DISC</span>
+              </div>
+              <div class="deck-title" id="deckTrackTitle">No CD loaded</div>
+              <div class="deck-artist" id="deckTrackArtist">Drag a disc from the rack below</div>
+              <div class="deck-btns">
+                <button id="deckPlayPauseBtn" class="chip-btn" type="button" style="display:none;">Pause</button>
+                <button id="deckEjectBtn" class="chip-btn" type="button" style="display:none;">Eject</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cd-rack stagger" style="--i:2;" id="cdRack" aria-label="CD selection rack"></div>
+
+          <div class="actions stagger" style="--i:3;">
+            <button class="btn btn-ghost" type="button" data-nav="prev">
+              <span class="arr-l" aria-hidden="true">&larr;</span>
+              <span>Back</span>
+            </button>
+            <button class="btn btn-primary" type="button" data-nav="next">
+              <span>Next</span>
+              <span class="arr-r" aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: THE GIFT -->
+      <section class="stage" data-stage="2" data-state="after" aria-labelledby="giftTitle">
         <div class="story-wrap">
           <article class="editorial-card stagger" style="--i:0;">
             <div class="card-header">
               <h2 class="card-title" id="giftTitle">I actually wanted to get you a real gift.</h2>
-              <span class="mono-label">01 // THE GIFT</span>
+              <span class="mono-label">02 // THE GIFT</span>
             </div>
             <div class="card-body" id="giftBody"></div>
           </article>
@@ -1597,11 +2024,11 @@
         </div>
       </section>
 
-      <!-- SLIDE 03: FULL-COLOR INTERACTIVE BIRTHDAY CAKE -->
-      <section class="stage" data-stage="2" data-state="after" aria-labelledby="cakeTitle">
+      <!-- SLIDE 04: FULL-COLOR INTERACTIVE BIRTHDAY CAKE -->
+      <section class="stage" data-stage="3" data-state="after" aria-labelledby="cakeTitle">
         <div class="cake-wrap">
           <div class="cake-header stagger" style="--i:0;">
-            <div class="mono-label">02 // MAKE A WISH</div>
+            <div class="mono-label">03 // MAKE A WISH</div>
             <h2 class="display-title" id="cakeTitle">Blow out the candles.</h2>
             <p class="cake-hint" id="cakeHint">Tap each flame, press the button, or blow into your mic.</p>
           </div>
@@ -1822,13 +2249,13 @@
         </div>
       </section>
 
-      <!-- SLIDE 04: ACROSS THE SCREEN -->
-      <section class="stage" data-stage="3" data-state="after" aria-labelledby="onlineTitle">
+      <!-- SLIDE 05: ACROSS THE SCREEN -->
+      <section class="stage" data-stage="4" data-state="after" aria-labelledby="onlineTitle">
         <div class="story-wrap">
           <article class="editorial-card stagger" style="--i:0;">
             <div class="card-header">
               <h2 class="card-title" id="onlineTitle">Weird how online friendships work.</h2>
-              <span class="mono-label">03 // DISTANCE</span>
+              <span class="mono-label">04 // DISTANCE</span>
             </div>
             <div class="card-body" id="onlineBody"></div>
           </article>
@@ -1846,13 +2273,13 @@
         </div>
       </section>
 
-      <!-- SLIDE 05: FOR Mr.Psikologi -->
-      <section class="stage" data-stage="4" data-state="after" aria-labelledby="psikologiTitle">
+      <!-- SLIDE 06: FOR Mr.Psikologi -->
+      <section class="stage" data-stage="5" data-state="after" aria-labelledby="psikologiTitle">
         <div class="story-wrap">
           <article class="editorial-card stagger" style="--i:0;">
             <div class="card-header">
               <h2 class="card-title" id="psikologiTitle">A reminder for Mr.Psikologi.</h2>
-              <span class="mono-label">04 // MIND</span>
+              <span class="mono-label">05 // MIND</span>
             </div>
             <div class="card-body" id="psikologiBody"></div>
           </article>
@@ -1870,11 +2297,11 @@
         </div>
       </section>
 
-      <!-- SLIDE 06: 5 WISHES -->
-      <section class="stage" data-stage="5" data-state="after" aria-labelledby="wishesTitle">
+      <!-- SLIDE 07: 5 WISHES -->
+      <section class="stage" data-stage="6" data-state="after" aria-labelledby="wishesTitle">
         <div class="story-wrap">
           <div class="stagger" style="--i:0;text-align:center;">
-            <div class="mono-label">05 // FOR YOUR TWENTIETH</div>
+            <div class="mono-label">06 // FOR YOUR TWENTIETH</div>
             <h2 class="display-title" id="wishesTitle" style="font-size:clamp(1.85rem,5.2vw,2.75rem);margin-top:4px;">
               Five things I hope 20 brings you.
             </h2>
@@ -1912,11 +2339,11 @@
         </div>
       </section>
 
-      <!-- SLIDE 07: INTERACTIVE SCRATCH CARD (VIRTUAL GIFT VOUCHER) -->
-      <section class="stage" data-stage="6" data-state="after" aria-labelledby="scratchTitle">
+      <!-- SLIDE 08: INTERACTIVE SCRATCH CARD (VIRTUAL GIFT VOUCHER) -->
+      <section class="stage" data-stage="7" data-state="after" aria-labelledby="scratchTitle">
         <div class="scratch-wrap">
           <div class="scratch-header stagger" style="--i:0;">
-            <div class="mono-label">06 // VIRTUAL GIFT</div>
+            <div class="mono-label">07 // VIRTUAL GIFT</div>
             <h2 class="display-title" id="scratchTitle">Still owe you a gift though.</h2>
             <p class="scratch-sub">Scratch the silver card with your finger or mouse to unlock it.</p>
           </div>
@@ -1961,11 +2388,11 @@
         </div>
       </section>
 
-      <!-- SLIDE 08: TICKET PHOTOBOOTH + DISPENSER PRINT ANIMATION -->
-      <section class="stage" data-stage="7" data-state="after" aria-labelledby="boothTitle">
+      <!-- SLIDE 09: TICKET PHOTOBOOTH + DISPENSER PRINT ANIMATION -->
+      <section class="stage" data-stage="8" data-state="after" aria-labelledby="boothTitle">
         <div class="booth-wrap">
           <div class="booth-header stagger" style="--i:0;">
-            <div class="mono-label">07 // SPECIAL DAY PHOTOBOOTH</div>
+            <div class="mono-label">08 // SPECIAL DAY PHOTOBOOTH</div>
             <h2 class="display-title" id="boothTitle">Print your 20th strip.</h2>
           </div>
 
@@ -2073,8 +2500,8 @@
         </div>
       </section>
 
-      <!-- SLIDE 09: FINAL PERSONAL LETTER -->
-      <section class="stage" data-stage="8" data-state="after" aria-labelledby="letterTitle">
+      <!-- SLIDE 10: FINAL PERSONAL LETTER -->
+      <section class="stage" data-stage="9" data-state="after" aria-labelledby="letterTitle">
         <div class="story-wrap">
           <article class="editorial-card stagger" style="--i:0;">
             <div class="card-header">
@@ -2101,8 +2528,8 @@
         </div>
       </section>
 
-      <!-- SLIDE 10: FINALE (20 WITHOUT DOT) -->
-      <section class="stage" data-stage="9" data-state="after" aria-labelledby="finaleHeading">
+      <!-- SLIDE 11: FINALE (20 WITHOUT DOT) -->
+      <section class="stage" data-stage="10" data-state="after" aria-labelledby="finaleHeading">
         <div class="finale-wrap">
           <div class="mono-label stagger" style="--i:0;">January 02 · Chapter Twenty</div>
           <div class="big-numeral stagger" style="--i:1;" id="finaleHeading">20</div>
@@ -2127,7 +2554,7 @@
     <footer class="bottombar">
       <div class="progress-rail" id="progressRail"></div>
       <div class="step-dots" id="stepDots" role="tablist" aria-label="Slides"></div>
-      <div class="step-counter" id="stepCounter">01 / 10</div>
+      <div class="step-counter" id="stepCounter">01 / 11</div>
     </footer>
   </div>
 
@@ -2158,8 +2585,84 @@
       },
 
       coverSubtitle:
-        "I remembered your birthday, so I put together a little something for you turning 20.",
+        "Made for January 2. Pick a track, make a wish, and take your time clicking through.",
       coverTagline: "Welcome to your twenties",
+
+      // 8 selectable CDs with real album art + audio
+      playlist: [
+        {
+          id: "lover",
+          title: "Lover",
+          artist: "Taylor Swift",
+          ytId: "-BjZmE2gEdg",
+          query: "Taylor Swift Lover",
+          matchTitle: "lover",
+          matchArtist: "taylor swift"
+        },
+        {
+          id: "older",
+          title: "Older",
+          artist: "Alec Benjamin",
+          ytId: "wAfzEva5dh0",
+          query: "Alec Benjamin Older",
+          matchTitle: "older",
+          matchArtist: "alec benjamin"
+        },
+        {
+          id: "two-weeks",
+          title: "Two Weeks From Twenty",
+          artist: "Yellowcard",
+          ytId: "0h9V6N9jW6s",
+          query: "Yellowcard Two Weeks From Twenty",
+          matchTitle: "two weeks from twenty",
+          matchArtist: "yellowcard"
+        },
+        {
+          id: "never-growing-up",
+          title: "Here's to Never Growing Up",
+          artist: "Avril Lavigne",
+          ytId: "sXd2WxoOP5g",
+          query: "Avril Lavigne Here's to Never Growing Up",
+          matchTitle: "never growing up",
+          matchArtist: "avril lavigne"
+        },
+        {
+          id: "calgary",
+          title: "Calgary",
+          artist: "Tate McRae",
+          ytId: "MTYJbCVBAsU",
+          query: "Tate McRae Calgary",
+          matchTitle: "calgary",
+          matchArtist: "tate mcrae"
+        },
+        {
+          id: "family-close",
+          title: "Keep the Family Close",
+          artist: "Drake",
+          ytId: "1uU-27j3K_M",
+          query: "Drake Keep the Family Close",
+          matchTitle: "keep the family close",
+          matchArtist: "drake"
+        },
+        {
+          id: "call-my-friends",
+          title: "Call My Friends",
+          artist: "Shawn Mendes",
+          ytId: "wrUI9CWF-BE",
+          query: "Shawn Mendes Call My Friends",
+          matchTitle: "call my friends",
+          matchArtist: "shawn mendes"
+        },
+        {
+          id: "send-my-love",
+          title: "Send My Love",
+          artist: "Adele",
+          ytId: "fk4BbF7B29w",
+          query: "Adele Send My Love To Your New Lover",
+          matchTitle: "send my love",
+          matchArtist: "adele"
+        }
+      ],
 
       giftParagraphs: [
         "Happy 20th birthday! I remembered January 2 was coming up, and honestly I really wanted to buy you an actual gift and send it over.",
@@ -2294,8 +2797,8 @@
       const target = Math.max(0, Math.min(stages.length - 1, index));
       if (target === currentStage) return;
 
-      if (currentStage === 2 && target !== 2) stopMic();
-      if (currentStage === 7 && target !== 7) stopCamera();
+      if (currentStage === 3 && target !== 3) stopMic();
+      if (currentStage === 8 && target !== 8) stopCamera();
 
       // If user already turned sound on and YouTube was waiting for a direct click gesture, retry play
       if (soundOn && ytPendingPlay && ytReady && ytPlayer && !localAudioAvailable) {
@@ -2322,8 +2825,8 @@
       currentStage = target;
       updateProgressVisuals(target);
 
-      // Ensure scratch canvas matches live layout dimensions when entering Slide 07
-      if (target === 6 && !scratchInitialized) {
+      // Ensure scratch canvas matches live layout dimensions when entering Slide 08
+      if (target === 7 && !scratchInitialized) {
         window.setTimeout(initScratchCard, 80);
       }
 
@@ -2339,7 +2842,7 @@
 
     stageViewport.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) return;
-      swipeBlocked = Boolean(e.target.closest("#scratchCanvas, .scratch-card-frame, .cake-stage, .booth-machine"));
+      swipeBlocked = Boolean(e.target.closest("#scratchCanvas, .scratch-card-frame, .cake-stage, .booth-machine, .cd-rack, .cd-deck"));
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
@@ -2350,7 +2853,7 @@
       const dy = e.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) > 62 && Math.abs(dx) > Math.abs(dy) * 1.45) {
         if (dx < 0 && currentStage < stages.length - 1) {
-          if (currentStage === 0 && !userTouchedSound && !soundOn) setSound(true);
+          if (currentStage === 0) unlockSharedAudio();
           goToStage(currentStage + 1);
         } else if (dx > 0 && currentStage > 0) {
           goToStage(currentStage - 1);
@@ -2596,13 +3099,21 @@
               }
             },
             onStateChange: (ev) => {
-              // State 1 = PLAYING (full track is actively playing!)
-              if (ev.data === 1 && ytWatchdogTimer) {
-                clearTimeout(ytWatchdogTimer);
-                ytWatchdogTimer = null;
+              if (ev.data === 1) {
+                if (ytWatchdogTimer) { clearTimeout(ytWatchdogTimer); ytWatchdogTimer = null; }
+                if (cdWatchdogTimer) { clearTimeout(cdWatchdogTimer); cdWatchdogTimer = null; }
+              } else if (ev.data === 0 && soundOn && ytPlayer && ytPlayer.playVideo) {
+                // Loop full track cleanly when it reaches the end
+                ytPlayer.seekTo(0);
+                ytPlayer.playVideo();
               }
             },
             onError: () => {
+              if (selectedTrackIdx !== null) {
+                if (cdWatchdogTimer) { clearTimeout(cdWatchdogTimer); cdWatchdogTimer = null; }
+                if (soundOn) playSelectedPreview(selectedTrackIdx);
+                return;
+              }
               if (ytUrlIdx + 1 < ytVideoIds.length && ytPlayer && ytPlayer.loadVideoById) {
                 ytUrlIdx++;
                 ytPlayer.loadVideoById(ytVideoIds[ytUrlIdx]);
@@ -2721,6 +3232,17 @@
       soundToggleBtn.setAttribute("aria-pressed", String(soundOn));
       soundLabel.textContent = soundOn ? "Sound On" : "Sound Off";
 
+      // Default fallback audio (Katy Perry Birthday) or currently selected CD track
+      if (selectedTrackIdx !== null) {
+        if (soundOn) {
+          playSelectedTrackAudio(CONFIG.playlist[selectedTrackIdx]);
+        } else {
+          pauseAllTrackAudio();
+        }
+        syncDeckUI();
+        return;
+      }
+
       // 1. Full Local MP3 (0:00 to end, zero cutoff anywhere!)
       if (localAudioAvailable && localAudio) {
         if (soundOn) {
@@ -2740,10 +3262,9 @@
             ytPlayer.unMute();
             ytPlayer.setVolume(75);
             ytPlayer.playVideo();
-            // Watchdog: if YouTube stays silent/blocked after 2.6s, switch to vocal fallback
             if (ytWatchdogTimer) clearTimeout(ytWatchdogTimer);
             ytWatchdogTimer = window.setTimeout(() => {
-              if (soundOn && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== 1) {
+              if (soundOn && selectedTrackIdx === null && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== 1) {
                 ytFailed = true;
                 playVocalFallback();
               }
@@ -2768,6 +3289,339 @@
         if (previewAudio) previewAudio.pause();
         stopDiscoFallback();
       }
+    }
+
+    /* =========================================================================
+       4B. INTERACTIVE CD JUKEBOX (8 TRACKS + ALBUM ART + POINTER DRAG & DROP)
+       ========================================================================= */
+    const cdDeckDropzone = document.getElementById("cdDeckDropzone");
+    const cdPlatter = document.getElementById("cdPlatter");
+    const platterEmptyLabel = document.getElementById("platterEmptyLabel");
+    const platterDiscWrap = document.getElementById("platterDiscWrap");
+    const platterDiscImg = document.getElementById("platterDiscImg");
+    const deckLed = document.getElementById("deckLed");
+    const deckStatusText = document.getElementById("deckStatusText");
+    const deckTrackTitle = document.getElementById("deckTrackTitle");
+    const deckTrackArtist = document.getElementById("deckTrackArtist");
+    const deckPlayPauseBtn = document.getElementById("deckPlayPauseBtn");
+    const deckEjectBtn = document.getElementById("deckEjectBtn");
+    const cdRackEl = document.getElementById("cdRack");
+    const cdDragGhost = document.getElementById("cdDragGhost");
+    const cdDragGhostImg = document.getElementById("cdDragGhostImg");
+
+    const trackMeta = CONFIG.playlist.map(() => ({ artwork: "", previewUrl: "" }));
+    let selectedTrackIdx = null;
+    let cdTileEls = [];
+    let cdWatchdogTimer = null;
+
+    // Shared HTML5 audio element unlocked synchronously on first user tap (iOS Safari safe!)
+    const sharedTrackAudio = new Audio();
+    sharedTrackAudio.loop = true;
+    sharedTrackAudio.volume = 0.78;
+    let sharedAudioUnlocked = false;
+
+    sharedTrackAudio.addEventListener("timeupdate", () => {
+      if (!sharedTrackAudio.duration || !soundOn || selectedTrackIdx === null) return;
+      const rem = sharedTrackAudio.duration - sharedTrackAudio.currentTime;
+      if (rem < 1.1) {
+        sharedTrackAudio.volume = Math.max(0.06, (rem / 1.1) * 0.78);
+      } else if (sharedTrackAudio.currentTime < 0.7) {
+        sharedTrackAudio.volume = Math.min(0.78, (sharedTrackAudio.currentTime / 0.7) * 0.78);
+      } else {
+        sharedTrackAudio.volume = 0.78;
+      }
+    });
+
+    function unlockSharedAudio() {
+      if (sharedAudioUnlocked) return;
+      sharedAudioUnlocked = true;
+      try {
+        sharedTrackAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        const p = sharedTrackAudio.play();
+        if (p && p.then) p.then(() => sharedTrackAudio.pause()).catch(() => {});
+      } catch {}
+    }
+
+    function playCdClackSfx() {
+      const ctx = initWebAudio();
+      if (!ctx) return;
+      playSoftTap(320);
+      window.setTimeout(() => playSoftTap(620), 65);
+    }
+
+    function pauseAllTrackAudio() {
+      if (cdWatchdogTimer) { clearTimeout(cdWatchdogTimer); cdWatchdogTimer = null; }
+      if (ytWatchdogTimer) { clearTimeout(ytWatchdogTimer); ytWatchdogTimer = null; }
+      if (localAudio) localAudio.pause();
+      if (previewAudio) previewAudio.pause();
+      sharedTrackAudio.pause();
+      stopDiscoFallback();
+      if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
+        try { ytPlayer.pauseVideo(); } catch {}
+      }
+    }
+
+    function playSelectedPreview(idx) {
+      const meta = trackMeta[idx];
+      if (!meta || !meta.previewUrl) return;
+      if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
+        try { ytPlayer.pauseVideo(); } catch {}
+      }
+      if (sharedTrackAudio.src !== meta.previewUrl) {
+        sharedTrackAudio.src = meta.previewUrl;
+      }
+      sharedTrackAudio.volume = 0.78;
+      sharedTrackAudio.play().catch(() => {});
+    }
+
+    function playSelectedTrackAudio(track) {
+      const idx = CONFIG.playlist.indexOf(track);
+      pauseAllTrackAudio();
+
+      // Priority 1: Over HTTP/HTTPS, try YouTube full song first, with fast failover to official Apple audio
+      if (track.ytId && !ytFailed && ytReady && ytPlayer && ytPlayer.loadVideoById) {
+        try {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(75);
+          ytPlayer.loadVideoById({ videoId: track.ytId });
+          ytPlayer.playVideo();
+
+          cdWatchdogTimer = window.setTimeout(() => {
+            if (!soundOn || selectedTrackIdx !== idx) return;
+            const st = ytPlayer && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+            if (st !== 1) {
+              playSelectedPreview(idx);
+            }
+          }, 2100);
+          return;
+        } catch {}
+      }
+
+      // Priority 2: Instant official Apple Music real-vocal audio
+      playSelectedPreview(idx);
+    }
+
+    function syncDeckUI() {
+      cdTileEls.forEach((el, i) => {
+        el.classList.toggle("active-track", i === selectedTrackIdx);
+      });
+
+      if (selectedTrackIdx === null) {
+        cdPlatter.classList.remove("loaded", "playing");
+        platterDiscWrap.classList.remove("show", "spinning");
+        platterEmptyLabel.style.display = "block";
+        deckLed.classList.remove("on");
+        deckStatusText.textContent = "READY FOR DISC";
+        deckTrackTitle.textContent = "No CD loaded";
+        deckTrackArtist.textContent = "Drag a disc from the rack below";
+        deckPlayPauseBtn.style.display = "none";
+        deckEjectBtn.style.display = "none";
+        return;
+      }
+
+      const track = CONFIG.playlist[selectedTrackIdx];
+      const meta = trackMeta[selectedTrackIdx];
+
+      cdPlatter.classList.add("loaded");
+      cdPlatter.classList.toggle("playing", soundOn);
+      platterEmptyLabel.style.display = "none";
+      platterDiscWrap.classList.add("show");
+      platterDiscWrap.classList.toggle("spinning", soundOn);
+
+      if (meta && meta.artwork) {
+        platterDiscImg.src = meta.artwork;
+        platterDiscImg.classList.add("art-ready");
+      } else {
+        platterDiscImg.classList.remove("art-ready");
+      }
+
+      deckLed.classList.toggle("on", soundOn);
+      deckStatusText.textContent = soundOn ? "NOW SPINNING" : "PAUSED";
+      deckTrackTitle.textContent = track.title;
+      deckTrackArtist.textContent = track.artist;
+      deckPlayPauseBtn.style.display = "inline-flex";
+      deckPlayPauseBtn.textContent = soundOn ? "Pause" : "Play";
+      deckEjectBtn.style.display = "inline-flex";
+    }
+
+    function loadTrackOnDeck(idx) {
+      unlockSharedAudio();
+      playCdClackSfx();
+      selectedTrackIdx = idx;
+      userTouchedSound = true;
+      soundOn = true;
+      soundToggleBtn.classList.add("active");
+      soundToggleBtn.setAttribute("aria-pressed", "true");
+      soundLabel.textContent = "Sound On";
+      playSelectedTrackAudio(CONFIG.playlist[idx]);
+      syncDeckUI();
+    }
+
+    function ejectTrackFromDeck() {
+      playSoftTap(360);
+      pauseAllTrackAudio();
+      selectedTrackIdx = null;
+      soundOn = false;
+      soundToggleBtn.classList.remove("active");
+      soundToggleBtn.setAttribute("aria-pressed", "false");
+      soundLabel.textContent = "Sound Off";
+      syncDeckUI();
+    }
+
+    deckPlayPauseBtn.addEventListener("click", () => {
+      userTouchedSound = true;
+      setSound(!soundOn);
+    });
+
+    deckEjectBtn.addEventListener("click", ejectTrackFromDeck);
+
+    // Fetch real official 600x600 album covers + audio previews for all 8 songs via Apple iTunes JSONP
+    function prefetchPlaylistMetadata() {
+      CONFIG.playlist.forEach((track, idx) => {
+        const cbName = `__itTrackCb_${idx}`;
+        window[cbName] = (data) => {
+          try {
+            const results = (data && data.results) || [];
+            const match =
+              results.find((r) => {
+                const a = (r.artistName || "").toLowerCase();
+                const t = (r.trackName || "").toLowerCase();
+                return a.includes(track.matchArtist) && t === track.matchTitle && r.artworkUrl100;
+              }) ||
+              results.find((r) => {
+                const a = (r.artistName || "").toLowerCase();
+                const t = (r.trackName || "").toLowerCase();
+                return a.includes(track.matchArtist) && t.includes(track.matchTitle) && !t.includes("karaoke") && r.artworkUrl100;
+              }) ||
+              results.find((r) => r.artworkUrl100);
+
+            if (match) {
+              const artUrl = (match.artworkUrl100 || "").replace("100x100bb", "600x600bb");
+              trackMeta[idx].artwork = artUrl;
+              trackMeta[idx].previewUrl = match.previewUrl || "";
+
+              const tile = cdTileEls[idx];
+              if (tile && artUrl) {
+                const img = tile.querySelector("img");
+                if (img) {
+                  img.onload = () => img.classList.add("art-ready");
+                  img.src = artUrl;
+                }
+              }
+
+              if (selectedTrackIdx === idx) {
+                syncDeckUI();
+                if (soundOn && ytFailed) playSelectedPreview(idx);
+              }
+            }
+          } catch {}
+        };
+
+        const s = document.createElement("script");
+        s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(track.query)}&media=music&entity=song&limit=6&callback=${cbName}`;
+        s.async = true;
+        document.head.appendChild(s);
+      });
+    }
+
+    // Build 4x2 CD Rack with silky Pointer-Event Drag-and-Drop (works on mobile touch AND desktop mouse!)
+    function buildCdRack() {
+      cdRackEl.innerHTML = "";
+      cdTileEls = CONFIG.playlist.map((track, idx) => {
+        const tile = document.createElement("div");
+        tile.className = "cd-tile";
+        tile.setAttribute("role", "button");
+        tile.setAttribute("tabindex", "0");
+        tile.setAttribute("aria-label", `Drag or tap ${track.title} by ${track.artist}`);
+        tile.innerHTML = `
+          <div class="cd-tile-disc">
+            <div class="cd-disc">
+              <span class="cd-tile-fallback">${formatTwo(idx + 1)}</span>
+              <img alt="${track.title} album cover" />
+            </div>
+          </div>
+          <div class="cd-tile-meta">
+            <span class="cd-tile-name">${track.title}</span>
+            <span class="cd-tile-artist">${track.artist}</span>
+          </div>
+        `;
+
+        // Keyboard accessibility
+        tile.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            loadTrackOnDeck(idx);
+          }
+        });
+
+        // Unified Pointer Drag & Drop + Tap-to-load
+        tile.addEventListener("pointerdown", (e) => {
+          if (e.button && e.button !== 0) return;
+          e.preventDefault();
+          unlockSharedAudio();
+
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let dragged = false;
+          const art = trackMeta[idx].artwork;
+
+          const isOverDeck = (cx, cy) => {
+            const r = cdDeckDropzone.getBoundingClientRect();
+            const pad = 18;
+            return cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad;
+          };
+
+          const onMove = (mv) => {
+            const dist = Math.hypot(mv.clientX - startX, mv.clientY - startY);
+            if (!dragged && dist > 7) {
+              dragged = true;
+              tile.classList.add("dragging-src");
+              if (art) {
+                cdDragGhostImg.src = art;
+                cdDragGhostImg.classList.add("art-ready");
+              } else {
+                cdDragGhostImg.classList.remove("art-ready");
+              }
+              cdDragGhost.classList.add("show");
+            }
+            if (dragged) {
+              cdDragGhost.style.transform = `translate3d(${mv.clientX - 42}px, ${mv.clientY - 42}px, 0) scale(1.1)`;
+              const over = isOverDeck(mv.clientX, mv.clientY);
+              cdDeckDropzone.setAttribute("data-hover", String(over));
+              if (selectedTrackIdx === null) {
+                platterEmptyLabel.innerHTML = over ? "RELEASE<br />TO PLAY" : "DROP CD<br />HERE";
+              }
+            }
+          };
+
+          const cleanup = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            window.removeEventListener("pointercancel", onUp);
+            tile.classList.remove("dragging-src");
+            cdDragGhost.classList.remove("show");
+            cdDeckDropzone.setAttribute("data-hover", "false");
+            if (selectedTrackIdx === null) {
+              platterEmptyLabel.innerHTML = "DROP CD<br />HERE";
+            }
+          };
+
+          const onUp = (up) => {
+            const droppedOnDeck = isOverDeck(up.clientX, up.clientY);
+            cleanup();
+            if (!dragged || droppedOnDeck) {
+              loadTrackOnDeck(idx);
+            }
+          };
+
+          window.addEventListener("pointermove", onMove, { passive: true });
+          window.addEventListener("pointerup", onUp);
+          window.addEventListener("pointercancel", onUp);
+        });
+
+        cdRackEl.appendChild(tile);
+        return tile;
+      });
     }
 
     /* Micro SFX (Tap, Blow, Shutter, Mechanical Thermal Printer Whir) */
@@ -3896,9 +4750,7 @@
     let userTouchedSound = false;
 
     document.getElementById("startBtn").addEventListener("click", () => {
-      if (!userTouchedSound && !soundOn) {
-        setSound(true);
-      }
+      unlockSharedAudio();
       goToStage(1);
     });
 
@@ -3951,17 +4803,20 @@
 
     window.addEventListener("resize", () => {
       resizeCanvas();
-      if (currentStage === 6 && !scratchUnlocked && scratchInitialized) {
+      if (currentStage === 7 && !scratchUnlocked && scratchInitialized) {
         drawMetallicFoil();
       }
     });
 
     renderContent();
+    buildCdRack();
+    syncDeckUI();
     renderWishDeck();
     updateCakeUI();
     updateProgressVisuals(0);
     resizeCanvas();
     probeLocalAudioFile();
+    prefetchPlaylistMetadata();
   </script>
 </body>
 </html>
