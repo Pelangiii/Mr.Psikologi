@@ -234,6 +234,17 @@
     #soundToggleBtn {
       width: 114px;
       padding: 0 10px;
+      display: none;
+    }
+
+    #soundToggleBtn.visible {
+      display: inline-flex;
+      animation: popBtnIn 0.35s var(--ease-spring) forwards;
+    }
+
+    @keyframes popBtnIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .ctrl-btn:hover {
@@ -266,9 +277,9 @@
 
     .eq-bars {
       display: inline-flex;
-      align-items: flex-end;
+      align-items: center;
       gap: 2px;
-      height: 10px;
+      height: 12px;
       width: 11px;
       flex-shrink: 0;
     }
@@ -276,9 +287,16 @@
     .eq-bars span {
       display: block;
       width: 2px;
-      height: 3px;
+      height: 4px;
       background: currentColor;
       border-radius: 1px;
+    }
+
+    .eq-bars span:nth-child(2) { height: 7px; }
+    .eq-bars span:nth-child(3) { height: 5px; }
+
+    .ctrl-btn.active .eq-bars {
+      align-items: flex-end;
     }
 
     .ctrl-btn.active .eq-bars span:nth-child(1) { animation: eqBounce 0.85s ease-in-out infinite; }
@@ -642,10 +660,10 @@
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: clamp(12px, 2.2vw, 18px);
+      padding: clamp(14px, 2.5vw, 20px);
       display: flex;
       align-items: center;
-      gap: clamp(14px, 3vw, 22px);
+      gap: clamp(16px, 3.2vw, 24px);
       position: relative;
       transition: border-color 0.25s ease, box-shadow 0.28s var(--ease-spring), transform 0.28s var(--ease-spring);
     }
@@ -658,16 +676,16 @@
 
     .cd-platter {
       position: relative;
-      width: clamp(98px, 16dvh, 134px);
-      height: clamp(98px, 16dvh, 134px);
+      width: clamp(96px, 15.5dvh, 128px);
+      height: clamp(96px, 15.5dvh, 128px);
       flex-shrink: 0;
       border-radius: 50%;
       background: var(--bg-subtle);
       border: 1.5px dashed var(--border-strong);
       display: grid;
       place-items: center;
-      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.35);
-      transition: border-style 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+      box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.42);
+      transition: border-style 0.25s ease, border-color 0.25s ease, box-shadow 0.35s ease, transform 0.3s var(--ease-spring);
     }
 
     .cd-deck[data-hover="true"] .cd-platter {
@@ -678,7 +696,13 @@
 
     .cd-platter.loaded {
       border-style: solid;
-      border-color: var(--border);
+      border-color: var(--border-strong);
+    }
+
+    .cd-platter.playing {
+      box-shadow:
+        inset 0 6px 18px rgba(0, 0, 0, 0.42),
+        0 0 0 4px rgba(255, 255, 255, 0.06);
     }
 
     .platter-empty-label {
@@ -792,34 +816,14 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Minimalist pivoting tonearm / laser bar */
-    .deck-arm {
-      position: absolute;
-      top: 10px;
-      right: -6px;
-      width: 4px;
-      height: 44px;
-      border-radius: 99px;
-      background: var(--ink-muted);
-      transform-origin: top center;
-      transform: rotate(-28deg);
-      transition: transform 0.55s var(--ease-spring), background 0.3s ease;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .cd-platter.playing .deck-arm {
-      transform: rotate(12deg);
-      background: var(--ink);
-    }
-
     .deck-info {
       flex: 1;
       min-width: 0;
       text-align: left;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
     }
 
     .deck-status-row {
@@ -831,6 +835,7 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--ink-muted);
+      line-height: 1;
     }
 
     .deck-led {
@@ -838,6 +843,7 @@
       height: 7px;
       border-radius: 50%;
       background: var(--ink-muted);
+      flex-shrink: 0;
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
 
@@ -848,18 +854,20 @@
 
     .deck-title {
       font-family: var(--font-serif);
-      font-size: clamp(1.25rem, 3.6vw, 1.7rem);
+      font-size: clamp(1.35rem, 3.8vw, 1.8rem);
       font-weight: 400;
-      line-height: 1.08;
+      line-height: 1.12;
       color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-top: 2px;
     }
 
     .deck-artist {
-      font-size: clamp(0.76rem, 1.8vw, 0.86rem);
+      font-size: clamp(0.78rem, 1.8vw, 0.88rem);
       color: var(--ink-secondary);
+      line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -868,9 +876,14 @@
     .deck-btns {
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 2px;
+      gap: 8px;
+      margin-top: 8px;
       flex-wrap: wrap;
+    }
+
+    .deck-btns .chip-btn {
+      height: 30px;
+      padding: 0 14px;
     }
 
     /* 4x2 CD Rack */
@@ -1477,8 +1490,8 @@
 
     .chip-btn {
       appearance: none;
-      height: 29px;
-      padding: 0 11px;
+      height: 30px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--btn-secondary-bg);
@@ -1487,6 +1500,10 @@
       font-size: 0.64rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -1961,7 +1978,6 @@
 
           <div class="cd-deck stagger" style="--i:1;" id="cdDeckDropzone" data-hover="false">
             <div class="cd-platter" id="cdPlatter">
-              <div class="deck-arm" aria-hidden="true"></div>
               <span class="platter-empty-label" id="platterEmptyLabel">DROP CD<br />HERE</span>
               <div class="platter-disc-wrap" id="platterDiscWrap">
                 <div class="cd-disc">
@@ -3405,6 +3421,9 @@
       cdTileEls.forEach((el, i) => {
         el.classList.toggle("active-track", i === selectedTrackIdx);
       });
+
+      // Only show the top-bar Sound button once a CD has been loaded onto the player
+      soundToggleBtn.classList.toggle("visible", selectedTrackIdx !== null);
 
       if (selectedTrackIdx === null) {
         cdPlatter.classList.remove("loaded", "playing");
